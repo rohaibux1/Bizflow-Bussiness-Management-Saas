@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ title }} — BizFlow{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>Record business expenditures.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'expense_list' %}">← Back to Expenses</a>
+</div>
+
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="non-field-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label>Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<ul class="errorlist">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Amount ($) *</label>
+        {{ form.amount }}
+        {% if form.amount.errors %}<ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        {{ form.category }}
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        {{ form.date }}
+        {% if form.date.errors %}<ul class="errorlist">{% for e in form.date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group full-width">
+        <label>Notes</label>
+        {{ form.notes }}
+      </div>
+    </div>
+
+    <div class="flex gap-2 mt-2">
+      <button type="submit" class="btn btn-primary">💾 Save Expense</button>
+      <a class="btn btn-secondary" href="{% url 'expense_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ title }} — BizFlow{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>Fill in invoice details and add line items.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'invoice_list' %}">← Back to Invoices</a>
+</div>
+
+<form method="post">
+{% csrf_token %}
+
+{# ── INVOICE HEADER FIELDS ──────────────────────────────────────────────────── #}
+<div class="form-card mb-2">
+  <h3 style="margin-bottom:1rem; color:var(--navy); font-size:1rem; font-weight:700;">Invoice Details</h3>
+
+  {% if form.non_field_errors %}
+    <div class="non-field-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Customer *</label>
+      {{ form.customer }}
+      {% if form.customer.errors %}<ul class="errorlist">{% for e in form.customer.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      {{ form.status }}
+    </div>
+    <div class="form-group">
+      <label>Issue Date *</label>
+      {{ form.issue_date }}
+      {% if form.issue_date.errors %}<ul class="errorlist">{% for e in form.issue_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="form-group">
+      <label>Due Date *</label>
+      {{ form.due_date }}
+      {% if form.due_date.errors %}<ul class="errorlist">{% for e in form.due_date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="form-group full-width">
+      <label>Notes</label>
+      {{ form.notes }}
+    </div>
+  </div>
+</div>
+
+{# ── LINE ITEMS (inline formset) ────────────────────────────────────────────── #}
+<div class="form-card" style="max-width:100%;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h3 style="color:var(--navy); font-size:1rem; font-weight:700;">Line Items</h3>
+    <button type="button" id="add-formset-row" class="btn btn-secondary btn-sm">+ Add Row</button>
+  </div>
+
+  {# Hidden management form — Django REQUIRES this for formsets to work #}
+  {{ formset.management_form }}
+
+  {% if formset.non_form_errors %}
+    <div class="non-field-errors">{{ formset.non_form_errors }}</div>
+  {% endif %}
+
+  <div class="table-wrapper">
+    <table class="formset-table">
+      <thead>
+        <tr>
+          <th style="width:40%;">Product</th>
+          <th style="width:15%;">Qty</th>
+          <th style="width:20%;">Unit Price ($)</th>
+          <th style="width:15%;">Line Total</th>
+          <th style="width:10%;">Delete?</th>
+        </tr>
+      </thead>
+      <tbody id="formset-body">
+        {% for item_form in formset %}
+        <tr class="formset-row">
+          <td>
+            {{ item_form.product }}
+            {% if item_form.product.errors %}<ul class="errorlist">{% for e in item_form.product.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            {# Hidden pk field for editing existing items #}
+            {{ item_form.id }}
+          </td>
+          <td>
+            {{ item_form.quantity }}
+            {% if item_form.quantity.errors %}<ul class="errorlist">{% for e in item_form.quantity.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </td>
+          <td>
+            {{ item_form.unit_price }}
+            {% if item_form.unit_price.errors %}<ul class="errorlist">{% for e in item_form.unit_price.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </td>
+          <td class="fw-bold text-muted">—</td>
+          <td>{{ item_form.DELETE }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-right fw-bold" style="padding:.75rem;">Invoice Total:</td>
+          <td class="fw-bold" style="color:var(--navy);font-size:1.1rem;padding:.75rem;" id="invoice-total-display">$0.00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="flex gap-2 mt-2" style="padding-top:.75rem;">
+    <button type="submit" class="btn btn-primary">💾 Save Invoice</button>
+    <a class="btn btn-secondary" href="{% url 'invoice_list' %}">Cancel</a>
+  </div>
+</div>
+
+</form>
+{% endblock %}

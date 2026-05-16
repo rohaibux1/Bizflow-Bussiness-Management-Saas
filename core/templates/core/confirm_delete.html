@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Delete {{ object_type }} — BizFlow{% endblock %}
+{% block page_title %}Delete Confirmation{% endblock %}
+
+{% block content %}
+
+<div class="delete-card">
+  <div class="delete-icon">🗑️</div>
+  <h2>Delete {{ object_type }}</h2>
+  <p>
+    Are you sure you want to permanently delete
+    <strong>"{{ object }}"</strong>?
+    <br>This action <strong>cannot be undone</strong>.
+  </p>
+  <div class="delete-actions">
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete It</button>
+    </form>
+    <a class="btn btn-secondary" href="{{ cancel_url }}">Cancel</a>
+  </div>
+</div>
+
+{% endblock %}

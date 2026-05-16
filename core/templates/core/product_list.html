@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Products — BizFlow{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block topbar_actions %}
+  <a class="btn btn-primary" href="{% url 'product_create' %}">+ Add Product</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Products</h1>
+    <p>Your product catalog.</p>
+  </div>
+  <form class="search-form" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search products…" />
+    <button type="submit" class="btn btn-secondary">Search</button>
+    {% if q %}<a class="btn btn-secondary" href="{% url 'product_list' %}">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th class="text-right">Price</th>
+          <th class="text-right">Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td class="fw-bold">{{ p.name }}</td>
+          <td class="text-muted">{{ p.description|truncatewords:8|default:"—" }}</td>
+          <td class="text-right fw-bold">${{ p.price }}</td>
+          <td class="text-right">
+            <span class="badge {% if p.stock == 0 %}badge-overdue{% elif p.stock < 5 %}badge-sent{% else %}badge-paid{% endif %}">
+              {{ p.stock }}
+            </span>
+          </td>
+          <td>
+            <a class="btn btn-secondary btn-sm" href="{% url 'product_edit' p.pk %}">Edit</a>
+            <a class="btn btn-danger btn-sm" href="{% url 'product_delete' p.pk %}">Delete</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon">📦</div>
+              <h3>No products yet</h3>
+              <p>Add your first product to start creating invoices.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

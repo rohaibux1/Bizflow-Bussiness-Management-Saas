@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Reports — BizFlow{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Business Reports</h1>
+    <p>Summary of revenue, expenses, and performance.</p>
+  </div>
+</div>
+
+<div class="report-grid mb-3">
+  <div class="report-kpi">
+    <div class="kpi-label">Total Revenue (Paid)</div>
+    <div class="kpi-value positive">${{ total_revenue|floatformat:2 }}</div>
+  </div>
+  <div class="report-kpi">
+    <div class="kpi-label">Total Expenses</div>
+    <div class="kpi-value negative">${{ total_expenses|floatformat:2 }}</div>
+  </div>
+  <div class="report-kpi">
+    <div class="kpi-label">Net Profit</div>
+    <div class="kpi-value {% if net_profit >= 0 %}positive{% else %}negative{% endif %}">
+      ${{ net_profit|floatformat:2 }}
+    </div>
+  </div>
+</div>
+
+<div class="two-col">
+
+  <div class="card">
+    <div class="card-header"><h3>Invoices by Status</h3></div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th class="text-right">Count</th>
+            <th class="text-right">Total Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for label, data in by_status.items %}
+          <tr>
+            <td class="fw-bold">{{ label }}</td>
+            <td class="text-right">{{ data.count }}</td>
+            <td class="text-right fw-bold">${{ data.total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Expenses by Category</h3></div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in by_category %}
+          {% if cat.total > 0 %}
+          <tr>
+            <td>{{ cat.label }}</td>
+            <td class="text-right fw-bold">${{ cat.total|floatformat:2 }}</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="card" style="margin-top:1.25rem;">
+  <div class="card-header"><h3>Top Customers by Revenue</h3></div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Customer</th>
+          <th>Email</th>
+          <th class="text-right">Revenue (Paid)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_customers %}
+        {% if row.revenue > 0 %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td class="fw-bold">{{ row.customer.name }}</td>
+          <td class="text-muted">{{ row.customer.email }}</td>
+          <td class="text-right fw-bold" style="color:var(--success);">${{ row.revenue|floatformat:2 }}</td>
+        </tr>
+        {% endif %}
+        {% empty %}
+        <tr><td colspan="4" class="text-muted" style="text-align:center;padding:1.5rem;">No paid invoices yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

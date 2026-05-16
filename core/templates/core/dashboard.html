@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard — BizFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+
+  <div class="stat-card amber">
+    <div class="stat-label">Customers</div>
+    <div class="stat-value">{{ total_customers }}</div>
+    <div class="stat-icon">👤</div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-label">Products</div>
+    <div class="stat-value">{{ total_products }}</div>
+    <div class="stat-icon">📦</div>
+  </div>
+
+  <div class="stat-card green">
+    <div class="stat-label">Revenue (This Month)</div>
+    <div class="stat-value">${{ revenue_this_month|floatformat:2 }}</div>
+    <div class="stat-icon">💰</div>
+  </div>
+
+  <div class="stat-card red">
+    <div class="stat-label">Expenses (This Month)</div>
+    <div class="stat-value">${{ expenses_this_month|floatformat:2 }}</div>
+    <div class="stat-icon">💸</div>
+  </div>
+
+  <div class="stat-card {% if overdue_count > 0 %}red{% else %}green{% endif %}">
+    <div class="stat-label">Overdue Invoices</div>
+    <div class="stat-value">{{ overdue_count }}</div>
+    <div class="stat-icon">⚠️</div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-label">Total Invoices</div>
+    <div class="stat-value">{{ total_invoices }}</div>
+    <div class="stat-icon">🧾</div>
+  </div>
+
+</div>
+
+<div class="two-col">
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent Invoices</h3>
+      <a class="btn btn-primary btn-sm" href="{% url 'invoice_list' %}">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in recent_invoices %}
+          <tr>
+            <td><a href="{% url 'invoice_detail' inv.pk %}" style="color:var(--amber);font-weight:600;">INV-{{ inv.pk|stringformat:"04d" }}</a></td>
+            <td>{{ inv.customer.name }}</td>
+            <td><span class="badge badge-{{ inv.status }}">{{ inv.get_status_display }}</span></td>
+            <td class="text-right fw-bold">${{ inv.total|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-muted" style="text-align:center;padding:1.5rem;">No invoices yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent Expenses</h3>
+      <a class="btn btn-primary btn-sm" href="{% url 'expense_list' %}">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th class="text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in recent_expenses %}
+          <tr>
+            <td>{{ exp.title }}</td>
+            <td>{{ exp.get_category_display }}</td>
+            <td class="text-muted">{{ exp.date }}</td>
+            <td class="text-right fw-bold">${{ exp.amount }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-muted" style="text-align:center;padding:1.5rem;">No expenses yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

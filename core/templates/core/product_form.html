@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ title }} — BizFlow{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>Manage product details and pricing.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'product_list' %}">← Back to Products</a>
+</div>
+
+<div class="form-card">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="non-field-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="form-group full-width">
+        <label>Product Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<ul class="errorlist">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group full-width">
+        <label>Description</label>
+        {{ form.description }}
+      </div>
+      <div class="form-group">
+        <label>Unit Price ($) *</label>
+        {{ form.price }}
+        {% if form.price.errors %}<ul class="errorlist">{% for e in form.price.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        {{ form.stock }}
+      </div>
+    </div>
+
+    <div class="flex gap-2 mt-2">
+      <button type="submit" class="btn btn-primary">💾 Save Product</button>
+      <a class="btn btn-secondary" href="{% url 'product_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+
+{% block title %}INV-{{ invoice.pk|stringformat:"04d" }} — BizFlow{% endblock %}
+{% block page_title %}Invoice Detail{% endblock %}
+
+{% block topbar_actions %}
+  <a class="btn btn-secondary" href="{% url 'invoice_edit' invoice.pk %}">✏️ Edit</a>
+  <a class="btn btn-danger" href="{% url 'invoice_delete' invoice.pk %}">🗑 Delete</a>
+  <a class="btn btn-secondary" href="{% url 'invoice_list' %}">← Back</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width:860px;">
+  <div class="card-body">
+
+    {# ── INVOICE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="invoice-header">
+      <div>
+        <div style="font-size:1.8rem; font-weight:800; color:var(--navy);">Biz<span style="color:var(--amber);">Flow</span></div>
+        <div style="color:var(--gray-500); margin-top:.25rem; font-size:.9rem;">Your Business Name</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.5rem; font-weight:800; color:var(--navy);">INVOICE</div>
+        <div style="font-size:1.1rem; color:var(--amber); font-weight:700;">#INV-{{ invoice.pk|stringformat:"04d" }}</div>
+        <span class="badge badge-{{ invoice.status }}" style="margin-top:.4rem;">{{ invoice.get_status_display }}</span>
+      </div>
+    </div>
+
+    {# ── META GRID ──────────────────────────────────────────────────────────── #}
+    <div class="invoice-meta-grid">
+      <div class="meta-block">
+        <div class="label">Bill To</div>
+        <div class="value">{{ invoice.customer.name }}</div>
+        <div style="color:var(--gray-500); font-size:.85rem;">{{ invoice.customer.email }}</div>
+        {% if invoice.customer.phone %}<div style="color:var(--gray-500); font-size:.85rem;">{{ invoice.customer.phone }}</div>{% endif %}
+      </div>
+      <div class="meta-block">
+        <div class="label">Issue Date</div>
+        <div class="value">{{ invoice.issue_date }}</div>
+      </div>
+      <div class="meta-block">
+        <div class="label">Due Date</div>
+        <div class="value">{{ invoice.due_date }}</div>
+      </div>
+    </div>
+
+    {# ── LINE ITEMS ─────────────────────────────────────────────────────────── #}
+    <table style="margin-bottom:1.5rem;">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Unit Price</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in invoice.items.all %}
+        <tr>
+          <td class="fw-bold">{{ item.product.name }}</td>
+          <td class="text-right">{{ item.quantity }}</td>
+          <td class="text-right">${{ item.unit_price }}</td>
+          <td class="text-right fw-bold">${{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="invoice-total-row">
+          <td colspan="3" style="padding:1rem; text-align:right;">Grand Total</td>
+          <td style="padding:1rem; text-align:right; font-size:1.2rem;">${{ invoice.total|floatformat:2 }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    {# ── NOTES ──────────────────────────────────────────────────────────────── #}
+    {% if invoice.notes %}
+    <div style="background:var(--gray-50); border-radius:var(--radius); padding:1rem; margin-top:1rem;">
+      <div style="font-weight:700; color:var(--navy); margin-bottom:.25rem;">Notes</div>
+      <div style="color:var(--gray-500); font-size:.9rem;">{{ invoice.notes }}</div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}
